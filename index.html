@@ -52,7 +52,11 @@ body {
 .header {
   text-align:center; padding:20px 16px 10px;
 }
-.header .cat-face { font-size:64px; margin-bottom:4px; }
+.header .cat-face { font-size:64px; margin-bottom:4px; position:relative; display:inline-block; cursor:pointer; }
+.cat-avatar-wrap { width:80px; height:80px; border-radius:50%; overflow:hidden; border:3px solid var(--pink); background:#FFF5EE; display:flex; align-items:center; justify-content:center; margin:0 auto; position:relative; }
+.cat-avatar-wrap img { width:100%; height:100%; object-fit:cover; }
+.cat-avatar-wrap .avatar-hint { position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,0.45); color:#fff; font-size:10px; text-align:center; padding:2px 0; opacity:0; transition:opacity .2s; }
+.cat-avatar-wrap:hover .avatar-hint, .cat-avatar-wrap:active .avatar-hint { opacity:1; }
 .header h1 { font-size:22px; color:var(--brown); font-weight:700; }
 .header .subtitle { font-size:13px; color:var(--text-light); margin-top:2px; }
 
@@ -368,33 +372,30 @@ body {
 <!-- ===== 首页 ===== -->
 <div class="page active" id="page-home">
   <div class="header">
-    <div class="cat-face">
-      <svg width="72" height="72" viewBox="0 0 100 100">
-        <!-- 猫耳 -->
-        <polygon points="18,38 28,8 42,34" fill="#FFDAB9" stroke="#E8899E" stroke-width="2"/>
-        <polygon points="82,38 72,8 58,34" fill="#FFDAB9" stroke="#E8899E" stroke-width="2"/>
-        <polygon points="22,34 30,14 38,32" fill="#FFB6C1"/>
-        <polygon points="78,34 70,14 62,32" fill="#FFB6C1"/>
-        <!-- 脸 -->
-        <ellipse cx="50" cy="55" rx="34" ry="30" fill="#FFDAB9" stroke="#E8899E" stroke-width="2"/>
-        <!-- 眼睛 -->
-        <ellipse cx="38" cy="50" rx="5" ry="6" fill="#5D4037"/>
-        <ellipse cx="62" cy="50" rx="5" ry="6" fill="#5D4037"/>
-        <ellipse cx="36" cy="48" rx="2" ry="2.5" fill="#fff"/>
-        <ellipse cx="60" cy="48" rx="2" ry="2.5" fill="#fff"/>
-        <!-- 鼻子 -->
-        <ellipse cx="50" cy="60" rx="3" ry="2.5" fill="#FFB6C1"/>
-        <!-- 嘴 -->
-        <path d="M47,63 Q50,67 53,63" fill="none" stroke="#E8899E" stroke-width="1.5" stroke-linecap="round"/>
-        <!-- 胡须 -->
-        <line x1="20" y1="56" x2="34" y2="58" stroke="#D7CCC8" stroke-width="1.2"/>
-        <line x1="20" y1="62" x2="34" y2="61" stroke="#D7CCC8" stroke-width="1.2"/>
-        <line x1="66" y1="58" x2="80" y2="56" stroke="#D7CCC8" stroke-width="1.2"/>
-        <line x1="66" y1="61" x2="80" y2="62" stroke="#D7CCC8" stroke-width="1.2"/>
-        <!-- 腮红 -->
-        <ellipse cx="30" cy="62" rx="5" ry="3" fill="#FFB6C1" opacity="0.4"/>
-        <ellipse cx="70" cy="62" rx="5" ry="3" fill="#FFB6C1" opacity="0.4"/>
-      </svg>
+    <div class="cat-face" onclick="document.getElementById('avatarInput').click()">
+      <div class="cat-avatar-wrap" id="catAvatarWrap">
+        <svg id="defaultCatSvg" width="60" height="60" viewBox="0 0 100 100">
+          <polygon points="18,38 28,8 42,34" fill="#FFDAB9" stroke="#E8899E" stroke-width="2"/>
+          <polygon points="82,38 72,8 58,34" fill="#FFDAB9" stroke="#E8899E" stroke-width="2"/>
+          <polygon points="22,34 30,14 38,32" fill="#FFB6C1"/>
+          <polygon points="78,34 70,14 62,32" fill="#FFB6C1"/>
+          <ellipse cx="50" cy="55" rx="34" ry="30" fill="#FFDAB9" stroke="#E8899E" stroke-width="2"/>
+          <ellipse cx="38" cy="50" rx="5" ry="6" fill="#5D4037"/>
+          <ellipse cx="62" cy="50" rx="5" ry="6" fill="#5D4037"/>
+          <ellipse cx="36" cy="48" rx="2" ry="2.5" fill="#fff"/>
+          <ellipse cx="60" cy="48" rx="2" ry="2.5" fill="#fff"/>
+          <ellipse cx="50" cy="60" rx="3" ry="2.5" fill="#FFB6C1"/>
+          <path d="M47,63 Q50,67 53,63" fill="none" stroke="#E8899E" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="20" y1="56" x2="34" y2="58" stroke="#D7CCC8" stroke-width="1.2"/>
+          <line x1="20" y1="62" x2="34" y2="61" stroke="#D7CCC8" stroke-width="1.2"/>
+          <line x1="66" y1="58" x2="80" y2="56" stroke="#D7CCC8" stroke-width="1.2"/>
+          <line x1="66" y1="61" x2="80" y2="62" stroke="#D7CCC8" stroke-width="1.2"/>
+          <ellipse cx="30" cy="62" rx="5" ry="3" fill="#FFB6C1" opacity="0.4"/>
+          <ellipse cx="70" cy="62" rx="5" ry="3" fill="#FFB6C1" opacity="0.4"/>
+        </svg>
+        <span class="avatar-hint">点击上传</span>
+      </div>
+      <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
     </div>
     <h1 id="catNameTitle">喵喵成长日记</h1>
     <p class="subtitle" id="ageSummary">记录每一个珍贵瞬间 🌸</p>
@@ -703,6 +704,36 @@ function saveData() {
   localStorage.setItem(STORE_KEY, JSON.stringify(appData));
 }
 
+function uploadAvatar(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const dataUrl = e.target.result;
+    localStorage.setItem('catAvatar', dataUrl);
+    showCatAvatar(dataUrl);
+    showToast('头像已更新 📸');
+  };
+  reader.readAsDataURL(file);
+}
+
+function showCatAvatar(dataUrl) {
+  const wrap = document.getElementById('catAvatarWrap');
+  const svg = document.getElementById('defaultCatSvg');
+  let img = wrap.querySelector('img');
+  if (!img) {
+    img = document.createElement('img');
+    wrap.insertBefore(img, wrap.firstChild);
+  }
+  img.src = dataUrl;
+  if (svg) svg.style.display = 'none';
+}
+
+function loadCatAvatar() {
+  const dataUrl = localStorage.getItem('catAvatar');
+  if (dataUrl) showCatAvatar(dataUrl);
+}
+
 // ============== 阶段数据 ==============
 const STAGES = [
   {
@@ -845,6 +876,7 @@ function switchPage(name) {
 
 // ============== 首页 ==============
 function refreshHome() {
+  loadCatAvatar();
   const name = appData.settings.name || '小猫';
   document.getElementById('catNameTitle').textContent = name + '的成长日记';
   document.getElementById('ageSummary').textContent = getAgeText() + ' 🌸';
@@ -1214,7 +1246,8 @@ function completeSetup() {
 
 // ============== 数据导入导出 ==============
 function exportData() {
-  const blob = new Blob([JSON.stringify(appData, null, 2)], {type:'application/json'});
+  const exportObj = { ...appData, catAvatar: localStorage.getItem('catAvatar') || '' };
+  const blob = new Blob([JSON.stringify(exportObj, null, 2)], {type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `喵喵日记_${new Date().toISOString().split('T')[0]}.json`;
@@ -1230,6 +1263,8 @@ function importData(e) {
     try {
       const data = JSON.parse(ev.target.result);
       if(data.settings && data.records) {
+        if (data.catAvatar) localStorage.setItem('catAvatar', data.catAvatar);
+        delete data.catAvatar;
         appData = data;
         saveData();
         showToast('数据导入成功！');
