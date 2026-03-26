@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="喵喵日记">
+<title>🐱 喵喵成长日记</title>
+<style>
+:root {
+  --pink: #FFB6C1;
+  --pink-light: #FFF0F3;
+  --pink-dark: #E8899E;
+  --peach: #FFDAB9;
+  --cream: #FFF8F0;
+  --brown: #8B6F5E;
+  --brown-light: #A0876F;
+  --text: #5D4037;
+  --text-light: #8D6E63;
+  --orange: #FFB347;
+  --green: #98D4A6;
+  --blue: #87CEEB;
+  --purple: #DDA0DD;
+  --red: #FF6B6B;
+  --shadow: 0 2px 12px rgba(139,111,94,0.12);
+  --radius: 16px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 80px;
+  overflow-x: hidden;
+}
+/* 顶部背景装饰 */
+.bg-deco {
+  position: fixed; top:0; left:0; right:0; height:280px;
+  background: linear-gradient(180deg, var(--pink-light) 0%, var(--cream) 100%);
+  z-index: -1;
+}
+/* 浮动猫爪装饰 */
+.paw-float { position:fixed; opacity:0.06; z-index:-1; font-size:60px; }
+.paw-float:nth-child(1){ top:10%; left:5%; transform:rotate(-20deg); }
+.paw-float:nth-child(2){ top:30%; right:8%; transform:rotate(15deg); }
+.paw-float:nth-child(3){ top:60%; left:10%; transform:rotate(-10deg); }
+.paw-float:nth-child(4){ top:80%; right:5%; transform:rotate(25deg); }
+
+/* 头部 */
+.header {
+  text-align:center; padding:20px 16px 10px;
+}
+.header .cat-face { font-size:64px; margin-bottom:4px; }
+.header h1 { font-size:22px; color:var(--brown); font-weight:700; }
+.header .subtitle { font-size:13px; color:var(--text-light); margin-top:2px; }
+
+/* 阶段横幅 */
+.stage-banner {
+  margin:12px 16px; padding:14px 16px;
+  background: linear-gradient(135deg, var(--pink) 0%, var(--peach) 100%);
+  border-radius: var(--radius); color:#fff;
+  box-shadow: var(--shadow);
+  position:relative; overflow:hidden;
+}
+.stage-banner::after {
+  content:'🐾'; position:absolute; right:12px; bottom:8px;
+  font-size:40px; opacity:0.2;
+}
+.stage-banner .stage-label { font-size:12px; opacity:0.9; }
+.stage-banner .stage-name { font-size:18px; font-weight:700; margin:4px 0 2px; }
+.stage-banner .stage-age { font-size:13px; opacity:0.9; }
+
+/* 提醒卡片 */
+.reminder-card {
+  margin:12px 16px; padding:16px;
+  background:#fff; border-radius:var(--radius);
+  box-shadow: var(--shadow);
+  border-left: 4px solid var(--orange);
+  display:flex; align-items:flex-start; gap:12px;
+}
+.reminder-card .icon { font-size:28px; flex-shrink:0; }
+.reminder-card .content h3 { font-size:15px; color:var(--brown); margin-bottom:4px; }
+.reminder-card .content p { font-size:13px; color:var(--text-light); line-height:1.5; }
+
+/* 快捷操作 */
+.quick-actions {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px;
+  margin:12px 16px;
+}
+.quick-btn {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:16px 8px; background:#fff; border-radius:var(--radius);
+  box-shadow: var(--shadow); border:none; cursor:pointer;
+  transition: transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.quick-btn:active { transform:scale(0.96); }
+.quick-btn .icon { font-size:28px; margin-bottom:6px; }
+.quick-btn .label { font-size:13px; color:var(--text); font-weight:600; }
+
+/* 通用卡片 */
+.card {
+  margin:12px 16px; padding:16px;
+  background:#fff; border-radius:var(--radius);
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size:16px; font-weight:700; color:var(--brown);
+  margin-bottom:12px; display:flex; align-items:center; gap:8px;
+}
+
+/* 指南内容 */
+.guide-section { margin-bottom:16px; }
+.guide-section:last-child { margin-bottom:0; }
+.guide-section h4 {
+  font-size:14px; color:var(--pink-dark); margin-bottom:6px;
+  display:flex; align-items:center; gap:6px;
+}
+.guide-section ul { list-style:none; padding:0; }
+.guide-section li {
+  font-size:13px; color:var(--text-light); line-height:1.8;
+  padding-left:16px; position:relative;
+}
+.guide-section li::before {
+  content:'🐾'; position:absolute; left:0; font-size:10px;
+}
+
+/* 体重图表 */
+.weight-chart {
+  width:100%; height:180px; margin-top:8px;
+  background: var(--pink-light); border-radius:12px;
+  position:relative; overflow:hidden;
+}
+.weight-chart canvas { width:100%; height:100%; }
+.no-data {
+  display:flex; flex-direction:column; align-items:center;
+  justify-content:center; height:100%; color:var(--text-light);
+  font-size:13px;
+}
+.no-data .icon { font-size:36px; margin-bottom:8px; opacity:0.5; }
+
+/* 记录列表 */
+.record-list { max-height:400px; overflow-y:auto; }
+.record-item {
+  padding:12px 0; border-bottom:1px solid #f5ebe0;
+  display:flex; gap:12px;
+}
+.record-item:last-child { border-bottom:none; }
+.record-item .time-badge {
+  flex-shrink:0; width:48px; text-align:center;
+  padding:6px 0; background:var(--pink-light); border-radius:10px;
+}
+.record-item .time-badge .day { font-size:16px; font-weight:700; color:var(--brown); }
+.record-item .time-badge .month { font-size:10px; color:var(--text-light); }
+.record-item .details { flex:1; min-width:0; }
+.record-item .details .type-tags { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:4px; }
+.record-item .tag {
+  font-size:10px; padding:2px 8px; border-radius:8px; font-weight:600;
+}
+.tag-weight { background:#E8F5E9; color:#388E3C; }
+.tag-feed { background:#FFF3E0; color:#EF6C00; }
+.tag-health { background:#E3F2FD; color:#1565C0; }
+.tag-milestone { background:#F3E5F5; color:#7B1FA2; }
+.tag-photo { background:#FCE4EC; color:#C62828; }
+.tag-poop { background:#FFF8E1; color:#F57F17; }
+
+/* 问答区域 */
+.qa-answer {
+  background:var(--pink-light); border-radius:12px; padding:14px;
+  font-size:13px; color:var(--text); line-height:1.8;
+  margin-top:8px; position:relative;
+}
+.qa-answer::before {
+  content:'🐱 喵喵助手'; display:block;
+  font-size:12px; font-weight:700; color:var(--pink-dark);
+  margin-bottom:6px;
+}
+.qa-answer h5 {
+  font-size:13px; color:var(--brown); margin:10px 0 4px;
+}
+.qa-answer ul { list-style:none; padding:0; }
+.qa-answer li { padding-left:16px; position:relative; margin-bottom:2px; }
+.qa-answer li::before { content:'•'; position:absolute; left:4px; color:var(--pink-dark); }
+.qa-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.qa-tag {
+  font-size:11px; padding:4px 10px; border-radius:12px;
+  background:#fff; color:var(--text-light); cursor:pointer;
+  border:1px solid #f0e6dc; transition:all 0.2s;
+}
+.qa-tag:active { background:var(--pink-light); border-color:var(--pink); }
+
+/* 排便选项 */
+.poop-options { display:flex; flex-wrap:wrap; gap:8px; }
+.poop-opt {
+  padding:8px 14px; border-radius:12px; border:2px solid #f0e6dc;
+  background:#fff; cursor:pointer; font-size:13px;
+  transition:all 0.2s; color:var(--text-light);
+}
+.poop-opt.selected { border-color:var(--orange); background:#FFF3E0; color:#EF6C00; }
+.record-item .details .note { font-size:13px; color:var(--text); line-height:1.5; }
+.record-item .details .time { font-size:11px; color:var(--text-light); margin-top:2px; }
+.record-item .thumb {
+  width:48px; height:48px; border-radius:10px; object-fit:cover; flex-shrink:0;
+}
+
+/* 模态框 */
+.modal-overlay {
+  display:none; position:fixed; top:0; left:0; right:0; bottom:0;
+  background:rgba(0,0,0,0.4); z-index:100;
+  justify-content:center; align-items:flex-end;
+}
+.modal-overlay.active { display:flex; }
+.modal {
+  width:100%; max-width:500px; max-height:90vh;
+  background:var(--cream); border-radius:20px 20px 0 0;
+  overflow-y:auto; padding:0;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
+.modal-header {
+  position:sticky; top:0; z-index:1;
+  padding:16px 20px; background:var(--cream);
+  border-bottom:1px solid #f0e6dc;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.modal-header h2 { font-size:17px; color:var(--brown); }
+.modal-close {
+  width:28px; height:28px; border-radius:50%; border:none;
+  background:#f0e6dc; font-size:16px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--text-light);
+}
+.modal-body { padding:16px 20px 32px; }
+
+/* 表单 */
+.form-group { margin-bottom:16px; }
+.form-label {
+  font-size:13px; font-weight:600; color:var(--brown);
+  margin-bottom:6px; display:block;
+}
+.form-input, .form-textarea, .form-select {
+  width:100%; padding:12px 14px; border:2px solid #f0e6dc;
+  border-radius:12px; font-size:14px; color:var(--text);
+  background:#fff; outline:none; transition:border-color 0.2s;
+  font-family: inherit;
+}
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+  border-color: var(--pink);
+}
+.form-textarea { resize:vertical; min-height:80px; }
+
+/* 记录类型选择 */
+.type-selector { display:flex; flex-wrap:wrap; gap:8px; }
+.type-option {
+  padding:8px 14px; border-radius:20px; border:2px solid #f0e6dc;
+  background:#fff; cursor:pointer; font-size:13px; font-weight:600;
+  transition: all 0.2s; color:var(--text-light);
+  -webkit-tap-highlight-color:transparent;
+}
+.type-option.selected { border-color:var(--pink); background:var(--pink-light); color:var(--pink-dark); }
+
+/* 照片上传 */
+.photo-upload {
+  width:100%; padding:24px; border:2px dashed #f0e6dc;
+  border-radius:12px; text-align:center; cursor:pointer;
+  background:#fff; transition:border-color 0.2s;
+}
+.photo-upload:active { border-color:var(--pink); }
+.photo-upload .icon { font-size:32px; }
+.photo-upload .text { font-size:12px; color:var(--text-light); margin-top:4px; }
+.photo-preview {
+  width:100%; max-height:200px; object-fit:contain;
+  border-radius:12px; margin-top:8px;
+}
+
+/* 提交按钮 */
+.submit-btn {
+  width:100%; padding:14px; border:none; border-radius:14px;
+  background: linear-gradient(135deg, var(--pink) 0%, var(--peach) 100%);
+  color:#fff; font-size:16px; font-weight:700; cursor:pointer;
+  box-shadow: 0 4px 12px rgba(255,182,193,0.4);
+  transition: transform 0.15s;
+}
+.submit-btn:active { transform:scale(0.97); }
+
+/* 底部导航 */
+.tab-bar {
+  position:fixed; bottom:0; left:0; right:0;
+  background:#fff; border-top:1px solid #f0e6dc;
+  display:flex; justify-content:space-around; padding:6px 0 env(safe-area-inset-bottom, 8px);
+  z-index:50;
+}
+.tab-item {
+  display:flex; flex-direction:column; align-items:center;
+  padding:4px 12px; background:none; border:none; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.tab-item .icon { font-size:22px; }
+.tab-item .label { font-size:10px; margin-top:2px; color:var(--text-light); }
+.tab-item.active .label { color:var(--pink-dark); font-weight:700; }
+
+/* 页面切换 */
+.page { display:none; }
+.page.active { display:block; }
+
+/* 设置页 */
+.setting-item {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:14px 0; border-bottom:1px solid #f5ebe0;
+}
+.setting-item:last-child { border-bottom:none; }
+.setting-item .label { font-size:14px; color:var(--text); }
+.setting-item .value { font-size:14px; color:var(--text-light); }
+
+/* 阶段时间线 */
+.timeline { position:relative; padding-left:24px; }
+.timeline::before {
+  content:''; position:absolute; left:8px; top:0; bottom:0;
+  width:2px; background:#f0e6dc;
+}
+.timeline-item { position:relative; margin-bottom:20px; }
+.timeline-item:last-child { margin-bottom:0; }
+.timeline-dot {
+  position:absolute; left:-20px; top:2px;
+  width:12px; height:12px; border-radius:50%;
+  background:var(--pink); border:2px solid #fff;
+  box-shadow: 0 0 0 2px var(--pink-light);
+}
+.timeline-dot.current { background:var(--orange); box-shadow:0 0 0 2px #FFF3E0; }
+.timeline-dot.future { background:#ddd; box-shadow:0 0 0 2px #f5f5f5; }
+.timeline-item h4 { font-size:14px; color:var(--brown); margin-bottom:4px; }
+.timeline-item p { font-size:12px; color:var(--text-light); line-height:1.6; }
+
+/* 删除按钮 */
+.delete-btn {
+  background:none; border:none; color:var(--red); font-size:11px;
+  cursor:pointer; padding:2px 6px; opacity:0.7;
+}
+.delete-btn:active { opacity:1; }
+
+/* 空状态 */
+.empty-state {
+  text-align:center; padding:40px 20px; color:var(--text-light);
+}
+.empty-state .icon { font-size:48px; margin-bottom:12px; }
+.empty-state p { font-size:14px; }
+
+/* 通知提示 */
+.toast {
+  position:fixed; top:60px; left:50%; transform:translateX(-50%);
+  padding:10px 20px; background:rgba(93,64,55,0.9); color:#fff;
+  border-radius:20px; font-size:13px; z-index:200;
+  opacity:0; transition:opacity 0.3s; pointer-events:none;
+}
+.toast.show { opacity:1; }
+</style>
+</head>
+<body>
+
+<div class="bg-deco"></div>
+<div class="paw-float">🐾</div>
+<div class="paw-float">🐾</div>
+<div class="paw-float">🐾</div>
+<div class="paw-float">🐾</div>
+
+<!-- ===== 首页 ===== -->
+<div class="page active" id="page-home">
+  <div class="header">
+    <div class="cat-face">
+      <svg width="72" height="72" viewBox="0 0 100 100">
+        <!-- 猫耳 -->
+        <polygon points="18,38 28,8 42,34" fill="#FFDAB9" stroke="#E8899E" stroke-width="2"/>
+        <polygon points="82,38 72,8 58,34" fill="#FFDAB9" stroke="#E8899E" stroke-width="2"/>
+        <polygon points="22,34 30,14 38,32" fill="#FFB6C1"/>
+        <polygon points="78,34 70,14 62,32" fill="#FFB6C1"/>
+        <!-- 脸 -->
+        <ellipse cx="50" cy="55" rx="34" ry="30" fill="#FFDAB9" stroke="#E8899E" stroke-width="2"/>
+        <!-- 眼睛 -->
+        <ellipse cx="38" cy="50" rx="5" ry="6" fill="#5D4037"/>
+        <ellipse cx="62" cy="50" rx="5" ry="6" fill="#5D4037"/>
+        <ellipse cx="36" cy="48" rx="2" ry="2.5" fill="#fff"/>
+        <ellipse cx="60" cy="48" rx="2" ry="2.5" fill="#fff"/>
+        <!-- 鼻子 -->
+        <ellipse cx="50" cy="60" rx="3" ry="2.5" fill="#FFB6C1"/>
+        <!-- 嘴 -->
+        <path d="M47,63 Q50,67 53,63" fill="none" stroke="#E8899E" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- 胡须 -->
+        <line x1="20" y1="56" x2="34" y2="58" stroke="#D7CCC8" stroke-width="1.2"/>
+        <line x1="20" y1="62" x2="34" y2="61" stroke="#D7CCC8" stroke-width="1.2"/>
+        <line x1="66" y1="58" x2="80" y2="56" stroke="#D7CCC8" stroke-width="1.2"/>
+        <line x1="66" y1="61" x2="80" y2="62" stroke="#D7CCC8" stroke-width="1.2"/>
+        <!-- 腮红 -->
+        <ellipse cx="30" cy="62" rx="5" ry="3" fill="#FFB6C1" opacity="0.4"/>
+        <ellipse cx="70" cy="62" rx="5" ry="3" fill="#FFB6C1" opacity="0.4"/>
+      </svg>
+    </div>
+    <h1 id="catNameTitle">喵喵成长日记</h1>
+    <p class="subtitle" id="ageSummary">记录每一个珍贵瞬间 🌸</p>
+  </div>
+
+  <div class="stage-banner" id="stageBanner">
+    <div class="stage-label">📍 当前阶段</div>
+    <div class="stage-name" id="stageName">新生儿期</div>
+    <div class="stage-age" id="stageAge">出生第 1 天</div>
+  </div>
+
+  <div class="reminder-card" id="reminderCard">
+    <div class="icon">⏰</div>
+    <div class="content">
+      <h3 id="reminderTitle">该喂奶啦！</h3>
+      <p id="reminderText">新生小猫需要每 2 小时喂一次奶，记得记录喂奶情况哦~</p>
+    </div>
+  </div>
+
+  <div class="quick-actions" style="grid-template-columns:1fr 1fr 1fr">
+    <button class="quick-btn" onclick="openRecordModal('feed')">
+      <div class="icon">🍼</div>
+      <div class="label">记录喂奶</div>
+    </button>
+    <button class="quick-btn" onclick="openRecordModal('weight')">
+      <div class="icon">⚖️</div>
+      <div class="label">记录体重</div>
+    </button>
+    <button class="quick-btn" onclick="openRecordModal('poop')">
+      <div class="icon">💩</div>
+      <div class="label">排便记录</div>
+    </button>
+    <button class="quick-btn" onclick="openRecordModal('health')">
+      <div class="icon">💊</div>
+      <div class="label">健康记录</div>
+    </button>
+    <button class="quick-btn" onclick="openRecordModal('milestone')">
+      <div class="icon">🌟</div>
+      <div class="label">成长里程碑</div>
+    </button>
+    <button class="quick-btn" onclick="switchPage('guide');setTimeout(()=>document.getElementById('questionInput').focus(),100)">
+      <div class="icon">❓</div>
+      <div class="label">我有疑问</div>
+    </button>
+  </div>
+
+  <div class="card" id="todayTipCard">
+    <div class="card-title">📋 今日注意事项</div>
+    <div id="todayTips"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 体重趋势</div>
+    <div class="weight-chart" id="weightChart">
+      <div class="no-data" id="noWeightData">
+        <div class="icon">📊</div>
+        <div>还没有体重记录</div>
+        <div>记录第一次体重吧~</div>
+      </div>
+      <canvas id="chartCanvas" style="display:none"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 记录页 ===== -->
+<div class="page" id="page-records">
+  <div class="header">
+    <div class="cat-face" style="font-size:40px">📝</div>
+    <h1>成长记录</h1>
+    <p class="subtitle">每一天都值得记住</p>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div class="card-title" style="margin-bottom:0">🗓️ 所有记录</div>
+      <button onclick="openRecordModal()" style="background:var(--pink);color:#fff;border:none;padding:6px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer">+ 添加</button>
+    </div>
+    <div class="record-list" id="recordList">
+      <div class="empty-state">
+        <div class="icon">📋</div>
+        <p>还没有记录<br>点击上方按钮开始记录吧</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 指南页 ===== -->
+<div class="page" id="page-guide">
+  <div class="header">
+    <div class="cat-face" style="font-size:40px">📖</div>
+    <h1>养育指南</h1>
+    <p class="subtitle" id="guideSubtitle">有问题就问我吧~</p>
+  </div>
+
+  <div class="card" id="qaCard">
+    <div class="card-title">🔍 有问题？问我！</div>
+    <div class="form-group" style="margin-bottom:8px;">
+      <input type="text" class="form-input" id="questionInput" placeholder="写下你的问题，比如：小猫不肯吃湿粮怎么办..." onkeydown="if(event.key==='Enter'){askQuestion();}">
+    </div>
+    <button class="submit-btn" style="font-size:14px;padding:10px 12px;" onclick="askQuestion()">搜索答案 🔍</button>
+    <div id="qaAnswer"></div>
+    <div class="qa-tags" id="hotQuestions">
+      <span class="qa-tag" onclick="quickAsk(this.textContent)">不吃湿粮怎么办</span>
+      <span class="qa-tag" onclick="quickAsk(this.textContent)">咬自己怎么回事</span>
+      <span class="qa-tag" onclick="quickAsk(this.textContent)">拉稀了怎么办</span>
+      <span class="qa-tag" onclick="quickAsk(this.textContent)">不排便怎么办</span>
+      <span class="qa-tag" onclick="quickAsk(this.textContent)">体重不增长</span>
+      <span class="qa-tag" onclick="quickAsk(this.textContent)">眼睛发炎</span>
+      <span class="qa-tag" onclick="quickAsk(this.textContent)">什么时候打疫苗</span>
+      <span class="qa-tag" onclick="quickAsk(this.textContent)">奶粉怎么冲</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🗺️ 成长阶段地图</div>
+    <div class="timeline" id="stageTimeline"></div>
+  </div>
+  <div class="card" id="currentGuideCard">
+    <div class="card-title">📌 当前阶段详细指南</div>
+    <div id="currentGuideContent"></div>
+  </div>
+  <div class="card" id="prepareCard">
+    <div class="card-title">🎒 需要准备的东西</div>
+    <div id="prepareContent"></div>
+  </div>
+</div>
+
+<!-- ===== 设置页 ===== -->
+<div class="page" id="page-settings">
+  <div class="header">
+    <div class="cat-face" style="font-size:40px">⚙️</div>
+    <h1>设置</h1>
+    <p class="subtitle">管理小猫的基本信息</p>
+  </div>
+  <div class="card">
+    <div class="card-title">🐱 基本信息</div>
+    <div class="form-group">
+      <label class="form-label">小猫的名字</label>
+      <input type="text" class="form-input" id="settingName" placeholder="给小猫起个名字吧~" onchange="saveSetting()">
+    </div>
+    <div class="form-group">
+      <label class="form-label">出生日期</label>
+      <input type="date" class="form-input" id="settingBirth" onchange="saveSetting()">
+    </div>
+    <div class="form-group">
+      <label class="form-label">品种</label>
+      <input type="text" class="form-input" id="settingBreed" placeholder="如：橘猫、狸花猫、未知..." onchange="saveSetting()">
+    </div>
+    <div class="form-group">
+      <label class="form-label">性别</label>
+      <select class="form-select" id="settingGender" onchange="saveSetting()">
+        <option value="">还不确定</option>
+        <option value="male">男孩 ♂</option>
+        <option value="female">女孩 ♀</option>
+      </select>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">💾 数据管理</div>
+    <div class="setting-item">
+      <span class="label">导出数据</span>
+      <button onclick="exportData()" style="background:var(--green);color:#fff;border:none;padding:8px 16px;border-radius:10px;font-size:13px;cursor:pointer">导出 JSON</button>
+    </div>
+    <div class="setting-item">
+      <span class="label">导入数据</span>
+      <button onclick="document.getElementById('importFile').click()" style="background:var(--blue);color:#fff;border:none;padding:8px 16px;border-radius:10px;font-size:13px;cursor:pointer">选择文件</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+    <div class="setting-item">
+      <span class="label">清除所有数据</span>
+      <button onclick="clearAllData()" style="background:var(--red);color:#fff;border:none;padding:8px 16px;border-radius:10px;font-size:13px;cursor:pointer">清除</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 添加记录模态框 ===== -->
+<div class="modal-overlay" id="recordModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>📝 添加记录</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">记录类型</label>
+        <div class="type-selector" id="typeSelector">
+          <div class="type-option" data-type="feed" onclick="selectType('feed')">🍼 喂奶</div>
+          <div class="type-option" data-type="weight" onclick="selectType('weight')">⚖️ 体重</div>
+          <div class="type-option" data-type="poop" onclick="selectType('poop')">💩 排便</div>
+          <div class="type-option" data-type="health" onclick="selectType('health')">💊 健康</div>
+          <div class="type-option" data-type="milestone" onclick="selectType('milestone')">🌟 里程碑</div>
+        </div>
+      </div>
+      <div class="form-group" id="weightGroup" style="display:none">
+        <label class="form-label">体重（克）</label>
+        <input type="number" class="form-input" id="recordWeight" placeholder="输入体重，单位：克" step="1" min="0">
+      </div>
+      <div class="form-group" id="feedGroup" style="display:none">
+        <label class="form-label">喂奶量（毫升）</label>
+        <input type="number" class="form-input" id="recordFeedAmount" placeholder="输入喂奶量，单位：ml" step="0.5" min="0">
+      </div>
+      <div class="form-group" id="poopGroup" style="display:none">
+        <label class="form-label">排便类型</label>
+        <div class="poop-options" id="poopTypeSelector">
+          <div class="poop-opt" data-ptype="pee" onclick="selectPoopType('pee')">💧 尿尿</div>
+          <div class="poop-opt" data-ptype="poop" onclick="selectPoopType('poop')">💩 便便</div>
+          <div class="poop-opt" data-ptype="both" onclick="selectPoopType('both')">💧💩 都有</div>
+        </div>
+      </div>
+      <div class="form-group" id="poopColorGroup" style="display:none">
+        <label class="form-label">便便颜色/状态</label>
+        <div class="poop-options" id="poopColorSelector">
+          <div class="poop-opt" data-pcolor="yellow-soft" onclick="selectPoopColor('yellow-soft')">🟡 黄色软便（正常）</div>
+          <div class="poop-opt" data-pcolor="yellow-hard" onclick="selectPoopColor('yellow-hard')">🟤 黄褐色成形</div>
+          <div class="poop-opt" data-pcolor="green" onclick="selectPoopColor('green')">🟢 绿色</div>
+          <div class="poop-opt" data-pcolor="watery" onclick="selectPoopColor('watery')">💧 水样/腹泻</div>
+          <div class="poop-opt" data-pcolor="blood" onclick="selectPoopColor('blood')">🔴 带血</div>
+          <div class="poop-opt" data-pcolor="white" onclick="selectPoopColor('white')">⚪ 白色/灰色</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">备注</label>
+        <textarea class="form-textarea" id="recordNote" placeholder="记录详细情况..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">拍照记录（可选）</label>
+        <div class="photo-upload" onclick="document.getElementById('photoInput').click()">
+          <div class="icon">📷</div>
+          <div class="text">点击拍照或选择照片</div>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="previewPhoto(event)">
+        <img id="photoPreview" class="photo-preview" style="display:none">
+      </div>
+      <button class="submit-btn" onclick="saveRecord()">保存记录 🐾</button>
+    </div>
+  </div>
+</div>
+
+<!-- 初始设置模态框 -->
+<div class="modal-overlay" id="setupModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>🎉 欢迎使用喵喵日记</h2>
+      <span></span>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px;color:var(--text-light);margin-bottom:16px;line-height:1.6">
+        恭喜你救助了一只小猫！<br>先设置一下基本信息吧~
+      </p>
+      <div class="form-group">
+        <label class="form-label">小猫的名字（可以之后再改）</label>
+        <input type="text" class="form-input" id="setupName" placeholder="先起个小名吧~">
+      </div>
+      <div class="form-group">
+        <label class="form-label">出生日期（大约）</label>
+        <input type="date" class="form-input" id="setupBirth">
+      </div>
+      <button class="submit-btn" onclick="completeSetup()">开始记录 🐱</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- 底部导航 -->
+<div class="tab-bar">
+  <button class="tab-item active" onclick="switchPage('home')">
+    <div class="icon">🏠</div>
+    <div class="label">首页</div>
+  </button>
+  <button class="tab-item" onclick="switchPage('records')">
+    <div class="icon">📝</div>
+    <div class="label">记录</div>
+  </button>
+  <button class="tab-item" onclick="switchPage('guide')">
+    <div class="icon">📖</div>
+    <div class="label">指南</div>
+  </button>
+  <button class="tab-item" onclick="switchPage('settings')">
+    <div class="icon">⚙️</div>
+    <div class="label">设置</div>
+  </button>
+</div>
+
+<script>
+// ============== 数据管理 ==============
+const STORE_KEY = 'kittenDiary';
+let appData = loadData();
+
+function getDefaultData() {
+  return {
+    settings: { name:'', birthDate:'', breed:'', gender:'' },
+    records: [],
+    setupDone: false
+  };
+}
+
+function loadData() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORE_KEY));
+    return d || getDefaultData();
+  } catch { return getDefaultData(); }
+}
+
+function saveData() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(appData));
+}
+
+// ============== 阶段数据 ==============
+const STAGES = [
+  {
+    name:'新生儿期', range:'出生 ~ 1 周', minDay:0, maxDay:7,
+    tips:['每 2 小时喂一次奶（包括夜间）','使用宠物专用奶粉，切勿用牛奶','每次喂奶后帮助排便：用温湿棉球轻擦肛门区域','保持环境温度 30-32°C，准备加热垫','注意脐带是否干燥脱落','每天称重，确保体重持续增长','正常出生体重约 90-110 克','每天应增重约 10-15 克'],
+    prepare:['宠物专用羊奶粉（如 KMR）','奶瓶或注射器（去针头）','电子厨房秤（精确到克）','加热垫或暖水袋','柔软毛巾/毯子做窝','棉球和温水（刺激排泄用）','宠物用眼药水（预防眼部感染）'],
+    guide:[
+      {title:'喂奶要点',items:['奶温约38°C（手腕内侧试温）','让猫咪趴着喝，不要仰着','每次约2-4ml，少量多次','喂完轻拍背部帮助打嗝']},
+      {title:'保暖',items:['新生猫不能自行调节体温','环境温度保持30-32°C','加热垫上铺毛巾防烫伤','注意观察是否过热（张嘴喘气=太热）']},
+      {title:'排泄辅助',items:['每次喂奶前后都要刺激排泄','温湿棉球轻擦生殖器和肛门区域','正常排泄：淡黄色尿液，黄色软便','无排泄超过24h需就医']}
+    ]
+  },
+  {
+    name:'哺乳期', range:'1 ~ 3 周', minDay:8, maxDay:21,
+    tips:['喂奶间隔可逐渐延长至 3-4 小时','眼睛约 7-10 天开始睁开','耳朵约 2 周开始打开','继续每天称重','开始出现爬行动作','保持环境温度 27-29°C'],
+    prepare:['继续备足奶粉','准备稍大的窝/箱子','保持环境安静和暗光（保护新睁开的眼睛）'],
+    guide:[
+      {title:'喂奶调整',items:['1-2周：每次3-5ml，每3小时一次','2-3周：每次5-8ml，每3-4小时','夜间喂奶间隔可适当延长','体重应持续每天增长10-15g']},
+      {title:'眼睛护理',items:['眼睛睁开后如有分泌物用湿棉球轻擦','如果眼睛肿胀或有黄色脓液立即就医','新睁开的眼睛避免强光直射','所有小猫初始都是蓝灰色眼睛']},
+      {title:'发育观察',items:['开始出现爬行动作','对声音开始有反应','可以开始轻柔抚摸，建立信任','注意体重是否持续增长']}
+    ]
+  },
+  {
+    name:'过渡期', range:'3 ~ 4 周', minDay:22, maxDay:28,
+    tips:['可以开始尝试引入湿粮糊','乳牙开始萌出','开始学习自主排泄','可以开始简单的社会化','活动能力增强，注意安全','温度可调至 25-27°C'],
+    prepare:['幼猫湿粮（慕斯状）','浅碟/小盘子','小型猫砂盆（低边）','细颗粒猫砂（豆腐砂推荐）'],
+    guide:[
+      {title:'断奶过渡',items:['奶粉和湿粮糊混合喂食','湿粮用温水或奶调成糊状','仍以奶为主，湿粮为辅','让猫咪从浅碟中舔食']},
+      {title:'如厕训练',items:['准备低边猫砂盆，方便进出','饭后将猫咪放入猫砂盆','轻轻抓猫咪前爪扒砂示范','保持猫砂盆清洁']},
+      {title:'社会化',items:['每天多次温柔抚摸','让它习惯人的声音和气味','可以开始与温和的家庭成员接触','不要做突然的大动作']}
+    ]
+  },
+  {
+    name:'断奶期', range:'4 ~ 8 周', minDay:29, maxDay:56,
+    tips:['逐渐增加固体食物比例','6周左右可完全断奶','第一次驱虫（6周龄）','开始活泼好动，需要更大活动空间','学习与人和环境互动','可以开始简单玩具互动'],
+    prepare:['幼猫粮（干粮和湿粮）','猫碗（食物和水）','猫砂盆（正式的）','逗猫棒等安全玩具','预约兽医做首次体检'],
+    guide:[
+      {title:'饮食过渡',items:['4-5周：奶粉+湿粮糊（50:50）','5-6周：减少奶量，增加湿粮','6-7周：以湿粮为主，可加少量泡软干粮','7-8周：完全过渡到幼猫粮']},
+      {title:'健康管理',items:['6周龄：第一次体内驱虫','观察粪便是否正常','注意是否有打喷嚏、流眼泪等症状','首次带去兽医检查']},
+      {title:'行为发展',items:['开始出现捕猎游戏行为','学习社交规则','这时期社会化非常重要','用手指轻弹鼻子纠正咬人行为']}
+    ]
+  },
+  {
+    name:'幼猫前期', range:'2 ~ 4 月', minDay:57, maxDay:120,
+    tips:['8周龄：第一针疫苗','每天喂食 3-4 次','快速生长期，确保营养充足','12周：第二针疫苗','活泼好动，确保环境安全','社会化黄金期，多接触不同的人和事物'],
+    prepare:['猫抓板','猫爬架（小型）','安全的猫玩具','猫包（去医院用）','准备绝育相关咨询'],
+    guide:[
+      {title:'疫苗安排',items:['8周龄：猫三联第一针','12周龄：猫三联第二针','可咨询兽医是否需要狂犬疫苗','疫苗后观察是否有异常反应']},
+      {title:'饮食',items:['选择优质幼猫粮','每天3-4餐，定时定量','保证充足饮水','不要喂人的食物']},
+      {title:'环境安全',items:['收好电线、小零件等危险物品','确保窗户有防护','有毒植物（百合等）远离','洗衣机使用前检查']}
+    ]
+  },
+  {
+    name:'幼猫中期', range:'4 ~ 6 月', minDay:121, maxDay:180,
+    tips:['考虑绝育手术（咨询兽医）','换牙期：乳牙脱落，恒牙长出','可能出现叛逆期行为','减少到每天 2-3 餐','体重增长速度开始放缓','16周龄：第三针疫苗（如需要）'],
+    prepare:['更大的猫爬架','磨牙玩具','预约绝育手术（如计划）','伊丽莎白圈（术后用）'],
+    guide:[
+      {title:'绝育',items:['建议4-6月龄绝育','术前8小时禁食','术后注意伤口护理','佩戴伊丽莎白圈防止舔舐']},
+      {title:'换牙期',items:['3.5-6个月换牙','可能食欲下降，属正常','提供磨牙玩具','如乳牙未脱落就长新牙需就医']},
+      {title:'行为训练',items:['建立固定作息时间','用正向强化方式训练','不要用打骂的方式教育','提供足够的游戏和运动时间']}
+    ]
+  },
+  {
+    name:'幼猫后期', range:'6 ~ 12 月', minDay:181, maxDay:365,
+    tips:['逐渐过渡到成猫粮（10-12月龄）','每天 2 餐即可','体型接近成年','性格基本定型','定期驱虫（每3个月）','注意体重管理，避免过胖'],
+    prepare:['成猫粮（10月龄后过渡）','定期驱虫药','年度体检预约'],
+    guide:[
+      {title:'饮食调整',items:['6-10月：继续幼猫粮','10-12月：混合幼猫粮和成猫粮过渡','12月龄后：完全换成成猫粮','注意控制食量，避免过胖']},
+      {title:'健康',items:['每3个月定期驱虫','每年定期体检','观察饮食、排泄、精神状态','注意牙齿健康']},
+      {title:'日常护理',items:['定期剪指甲','长毛猫需定期梳毛','保持猫砂盆清洁','提供足够的运动和陪伴']}
+    ]
+  }
+];
+
+// ============== 工具函数 ==============
+function getDayAge() {
+  if (!appData.settings.birthDate) return 0;
+  const birth = new Date(appData.settings.birthDate);
+  const now = new Date();
+  return Math.floor((now - birth) / 86400000);
+}
+
+function getCurrentStage() {
+  const day = getDayAge();
+  for (let i = STAGES.length - 1; i >= 0; i--) {
+    if (day >= STAGES[i].minDay) return i;
+  }
+  return 0;
+}
+
+function getAgeText() {
+  const days = getDayAge();
+  if (days < 0) return '还没出生';
+  if (days <= 30) return `出生第 ${days + 1} 天`;
+  if (days <= 365) { const m = Math.floor(days/30); const d = days%30; return d>0?`${m} 个月 ${d} 天`:`${m} 个月`; }
+  return `${Math.floor(days/365)} 岁 ${Math.floor((days%365)/30)} 个月`;
+}
+
+function formatDate(ts) {
+  const d = new Date(ts);
+  return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ============== 页面切换 ==============
+function switchPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.tab-item').forEach((t,i) => {
+    t.classList.toggle('active', ['home','records','guide','settings'][i] === name);
+  });
+  if (name === 'home') refreshHome();
+  if (name === 'records') refreshRecords();
+  if (name === 'guide') refreshGuide();
+  if (name === 'settings') refreshSettings();
+  window.scrollTo(0,0);
+}
+
+// ============== 首页 ==============
+function refreshHome() {
+  const name = appData.settings.name || '小猫';
+  document.getElementById('catNameTitle').textContent = name + '的成长日记';
+  document.getElementById('ageSummary').textContent = getAgeText() + ' 🌸';
+
+  const si = getCurrentStage();
+  const stage = STAGES[si];
+  document.getElementById('stageName').textContent = stage.name;
+  document.getElementById('stageAge').textContent = getAgeText();
+
+  // 提醒
+  updateReminder();
+  // 今日tips
+  updateTodayTips(stage);
+  // 体重图
+  drawWeightChart();
+}
+
+function updateReminder() {
+  const si = getCurrentStage();
+  const day = getDayAge();
+  let title, text;
+  // 查找上次喂奶记录
+  const lastFeed = [...appData.records].reverse().find(r => r.type === 'feed');
+  if (lastFeed) {
+    const hours = Math.floor((Date.now() - lastFeed.timestamp) / 3600000);
+    const mins = Math.floor(((Date.now() - lastFeed.timestamp) % 3600000) / 60000);
+    if (day <= 21 && hours >= 2) {
+      title = '⚠️ 该喂奶啦！';
+      text = `距离上次喂奶已经 ${hours} 小时 ${mins} 分钟了`;
+    } else if (day <= 56 && hours >= 4) {
+      title = '⚠️ 该喂奶啦！';
+      text = `距离上次喂奶已经 ${hours} 小时 ${mins} 分钟了`;
+    } else {
+      title = '😊 喂奶状态良好';
+      text = `上次喂奶是 ${hours > 0 ? hours + ' 小时' : ''} ${mins} 分钟前`;
+    }
+  } else {
+    title = '🍼 记录第一次喂奶吧！';
+    text = '点击下方「记录喂奶」按钮开始记录';
+  }
+  document.getElementById('reminderTitle').textContent = title;
+  document.getElementById('reminderText').textContent = text;
+}
+
+function updateTodayTips(stage) {
+  const tips = stage.tips;
+  let html = '<div class="guide-section"><ul>';
+  tips.forEach(t => html += `<li>${t}</li>`);
+  html += '</ul></div>';
+  document.getElementById('todayTips').innerHTML = html;
+}
+
+// ============== 体重图表 ==============
+function drawWeightChart() {
+  const weightRecords = appData.records.filter(r => r.type === 'weight' && r.weight).sort((a,b) => a.timestamp - b.timestamp);
+  const canvas = document.getElementById('chartCanvas');
+  const noData = document.getElementById('noWeightData');
+
+  if (weightRecords.length < 1) {
+    canvas.style.display = 'none';
+    noData.style.display = 'flex';
+    return;
+  }
+  canvas.style.display = 'block';
+  noData.style.display = 'none';
+
+  const container = document.getElementById('weightChart');
+  canvas.width = container.offsetWidth * 2;
+  canvas.height = container.offsetHeight * 2;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2,2);
+  const W = container.offsetWidth;
+  const H = container.offsetHeight;
+  const pad = {top:25, right:16, bottom:30, left:40};
+
+  ctx.clearRect(0,0,W,H);
+
+  const weights = weightRecords.map(r => r.weight);
+  const minW = Math.max(0, Math.min(...weights) - 20);
+  const maxW = Math.max(...weights) + 20;
+
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  function getX(i) { return pad.left + (weightRecords.length===1 ? plotW/2 : (i/(weightRecords.length-1))*plotW); }
+  function getY(w) { return pad.top + plotH - ((w-minW)/(maxW-minW))*plotH; }
+
+  // 网格线
+  ctx.strokeStyle = 'rgba(139,111,94,0.1)';
+  ctx.lineWidth = 0.5;
+  for(let i=0;i<5;i++){
+    const y = pad.top + (i/4)*plotH;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W-pad.right, y); ctx.stroke();
+    ctx.fillStyle = 'rgba(139,111,94,0.4)';
+    ctx.font = '9px sans-serif';
+    ctx.textAlign = 'right';
+    const val = Math.round(maxW - (i/4)*(maxW-minW));
+    ctx.fillText(val+'g', pad.left-4, y+3);
+  }
+
+  // 面积填充
+  ctx.beginPath();
+  ctx.moveTo(getX(0), H - pad.bottom);
+  weightRecords.forEach((r,i) => ctx.lineTo(getX(i), getY(r.weight)));
+  ctx.lineTo(getX(weightRecords.length-1), H - pad.bottom);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, pad.top, 0, H-pad.bottom);
+  grad.addColorStop(0, 'rgba(255,182,193,0.4)');
+  grad.addColorStop(1, 'rgba(255,182,193,0.05)');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // 折线
+  ctx.beginPath();
+  ctx.strokeStyle = '#E8899E';
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  weightRecords.forEach((r,i) => { i===0 ? ctx.moveTo(getX(i),getY(r.weight)) : ctx.lineTo(getX(i),getY(r.weight)); });
+  ctx.stroke();
+
+  // 数据点
+  weightRecords.forEach((r,i) => {
+    ctx.beginPath();
+    ctx.arc(getX(i), getY(r.weight), 3.5, 0, Math.PI*2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    ctx.strokeStyle = '#E8899E';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // 日期标签
+    const d = new Date(r.timestamp);
+    ctx.fillStyle = 'rgba(139,111,94,0.5)';
+    ctx.font = '8px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${d.getMonth()+1}/${d.getDate()}`, getX(i), H-pad.bottom+12);
+  });
+
+  // 标题
+  ctx.fillStyle = 'rgba(139,111,94,0.6)';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('体重(g)', pad.left, pad.top-8);
+}
+
+// ============== 记录管理 ==============
+let currentRecordType = '';
+let currentPhoto = '';
+let currentPoopType = '';
+let currentPoopColor = '';
+
+function openRecordModal(type) {
+  currentPhoto = '';
+  currentPoopType = '';
+  currentPoopColor = '';
+  document.getElementById('recordNote').value = '';
+  document.getElementById('recordWeight').value = '';
+  document.getElementById('recordFeedAmount').value = '';
+  document.getElementById('photoPreview').style.display = 'none';
+  document.getElementById('photoInput').value = '';
+  document.querySelectorAll('.poop-opt').forEach(o => o.classList.remove('selected'));
+
+  if(type) selectType(type); else {
+    document.querySelectorAll('.type-option').forEach(o => o.classList.remove('selected'));
+    currentRecordType = '';
+  }
+  document.getElementById('recordModal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('recordModal').classList.remove('active');
+}
+
+function selectType(type) {
+  currentRecordType = type;
+  document.querySelectorAll('.type-option').forEach(o => {
+    o.classList.toggle('selected', o.dataset.type === type);
+  });
+  document.getElementById('weightGroup').style.display = type==='weight'?'block':'none';
+  document.getElementById('feedGroup').style.display = type==='feed'?'block':'none';
+  document.getElementById('poopGroup').style.display = type==='poop'?'block':'none';
+  document.getElementById('poopColorGroup').style.display = 'none';
+}
+
+function selectPoopType(pt) {
+  currentPoopType = pt;
+  document.querySelectorAll('#poopTypeSelector .poop-opt').forEach(o => {
+    o.classList.toggle('selected', o.dataset.ptype === pt);
+  });
+  document.getElementById('poopColorGroup').style.display = (pt==='poop'||pt==='both') ? 'block':'none';
+}
+
+function selectPoopColor(pc) {
+  currentPoopColor = pc;
+  document.querySelectorAll('#poopColorSelector .poop-opt').forEach(o => {
+    o.classList.toggle('selected', o.dataset.pcolor === pc);
+  });
+}
+
+function previewPhoto(e) {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    // 压缩图片
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const maxSize = 800;
+      let w = img.width, h = img.height;
+      if(w > maxSize || h > maxSize) {
+        if(w > h) { h = h*(maxSize/w); w = maxSize; }
+        else { w = w*(maxSize/h); h = maxSize; }
+      }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      currentPhoto = canvas.toDataURL('image/jpeg', 0.7);
+      document.getElementById('photoPreview').src = currentPhoto;
+      document.getElementById('photoPreview').style.display = 'block';
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveRecord() {
+  if(!currentRecordType) { showToast('请选择记录类型'); return; }
+  const record = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+    type: currentRecordType,
+    timestamp: Date.now(),
+    note: document.getElementById('recordNote').value.trim(),
+    photo: currentPhoto || ''
+  };
+  if(currentRecordType === 'weight') {
+    const w = parseFloat(document.getElementById('recordWeight').value);
+    if(!w && w !== 0) { showToast('请输入体重'); return; }
+    record.weight = w;
+  }
+  if(currentRecordType === 'feed') {
+    const a = parseFloat(document.getElementById('recordFeedAmount').value);
+    if(a) record.feedAmount = a;
+  }
+  if(currentRecordType === 'poop') {
+    if(!currentPoopType) { showToast('请选择排便类型'); return; }
+    record.poopType = currentPoopType;
+    record.poopColor = currentPoopColor;
+  }
+  appData.records.push(record);
+  saveData();
+  closeModal();
+  showToast('记录保存成功 🐾');
+  refreshHome();
+}
+
+function deleteRecord(id) {
+  if(!confirm('确定删除这条记录吗？')) return;
+  appData.records = appData.records.filter(r => r.id !== id);
+  saveData();
+  refreshRecords();
+  showToast('已删除');
+}
+
+// ============== 记录列表 ==============
+function refreshRecords() {
+  const list = document.getElementById('recordList');
+  const sorted = [...appData.records].sort((a,b) => b.timestamp - a.timestamp);
+  if(!sorted.length) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">📋</div><p>还没有记录<br>点击上方按钮开始记录吧</p></div>';
+    return;
+  }
+  const typeMap = {feed:{label:'喂奶',cls:'tag-feed'},weight:{label:'体重',cls:'tag-weight'},poop:{label:'排便',cls:'tag-poop'},health:{label:'健康',cls:'tag-health'},milestone:{label:'里程碑',cls:'tag-milestone'}};
+  let html = '';
+  sorted.forEach(r => {
+    const d = new Date(r.timestamp);
+    const t = typeMap[r.type] || {label:'记录',cls:'tag-weight'};
+    let noteText = r.note || '';
+    if(r.type==='weight' && r.weight) noteText = `体重：${r.weight}g` + (noteText ? '  ·  '+noteText : '');
+    if(r.type==='feed' && r.feedAmount) noteText = `喂奶：${r.feedAmount}ml` + (noteText ? '  ·  '+noteText : '');
+    if(r.type==='poop') {
+      const ptMap = {pee:'尿尿',poop:'便便',both:'尿尿+便便'};
+      const pcMap = {'yellow-soft':'黄色软便（正常）','yellow-hard':'黄褐色成形','green':'绿色','watery':'水样/腹泻','blood':'带血⚠️','white':'白色/灰色⚠️'};
+      noteText = (ptMap[r.poopType]||'排便') + (r.poopColor ? ' · '+pcMap[r.poopColor]:'') + (noteText ? '  ·  '+noteText : '');
+    }
+    html += `<div class="record-item">
+      <div class="time-badge"><div class="day">${d.getDate()}</div><div class="month">${d.getMonth()+1}月</div></div>
+      <div class="details">
+        <div class="type-tags"><span class="tag ${t.cls}">${t.label}</span>${r.photo?'<span class="tag tag-photo">📷 有照片</span>':''}</div>
+        <div class="note">${noteText || '无备注'}</div>
+        <div class="time">${formatDate(r.timestamp)} <button class="delete-btn" onclick="deleteRecord('${r.id}')">删除</button></div>
+      </div>
+      ${r.photo ? `<img class="thumb" src="${r.photo}" onclick="window.open().document.write('<img src=\\''+this.src+'\\' style=\\'max-width:100%\\'>')">` : ''}
+    </div>`;
+  });
+  list.innerHTML = html;
+}
+
+// ============== 指南页 ==============
+function refreshGuide() {
+  const si = getCurrentStage();
+  // 时间线
+  let tlHtml = '';
+  STAGES.forEach((s,i) => {
+    const dotCls = i===si ? 'current' : (i<si ? '' : 'future');
+    tlHtml += `<div class="timeline-item">
+      <div class="timeline-dot ${dotCls}"></div>
+      <h4>${i===si?'👉 ':''}${s.name} <span style="font-weight:400;font-size:12px;color:var(--text-light)">${s.range}</span></h4>
+      <p>${s.tips.slice(0,2).join('；')}...</p>
+    </div>`;
+  });
+  document.getElementById('stageTimeline').innerHTML = tlHtml;
+
+  // 当前阶段详细指南
+  const stage = STAGES[si];
+  let guideHtml = '';
+  stage.guide.forEach(g => {
+    guideHtml += `<div class="guide-section"><h4>📎 ${g.title}</h4><ul>`;
+    g.items.forEach(item => guideHtml += `<li>${item}</li>`);
+    guideHtml += '</ul></div>';
+  });
+  document.getElementById('currentGuideContent').innerHTML = guideHtml;
+
+  // 需要准备的东西
+  let prepHtml = '<div class="guide-section"><ul>';
+  stage.prepare.forEach(p => prepHtml += `<li>${p}</li>`);
+  prepHtml += '</ul></div>';
+  document.getElementById('prepareContent').innerHTML = prepHtml;
+}
+
+// ============== 设置页 ==============
+function refreshSettings() {
+  document.getElementById('settingName').value = appData.settings.name || '';
+  document.getElementById('settingBirth').value = appData.settings.birthDate || '';
+  document.getElementById('settingBreed').value = appData.settings.breed || '';
+  document.getElementById('settingGender').value = appData.settings.gender || '';
+}
+
+function saveSetting() {
+  appData.settings.name = document.getElementById('settingName').value.trim();
+  appData.settings.birthDate = document.getElementById('settingBirth').value;
+  appData.settings.breed = document.getElementById('settingBreed').value.trim();
+  appData.settings.gender = document.getElementById('settingGender').value;
+  saveData();
+  showToast('设置已保存');
+}
+
+// ============== 初始设置 ==============
+function showSetupIfNeeded() {
+  if(!appData.setupDone) {
+    // 默认出生日期为两天前
+    const twoDaysAgo = new Date();
+    twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
+    document.getElementById('setupBirth').value = twoDaysAgo.toISOString().split('T')[0];
+    document.getElementById('setupModal').classList.add('active');
+  }
+}
+
+function completeSetup() {
+  appData.settings.name = document.getElementById('setupName').value.trim() || '小猫';
+  appData.settings.birthDate = document.getElementById('setupBirth').value;
+  appData.setupDone = true;
+  saveData();
+  document.getElementById('setupModal').classList.remove('active');
+  showToast('欢迎使用喵喵日记！🐱');
+  refreshHome();
+}
+
+// ============== 数据导入导出 ==============
+function exportData() {
+  const blob = new Blob([JSON.stringify(appData, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `喵喵日记_${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  showToast('数据已导出');
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if(data.settings && data.records) {
+        appData = data;
+        saveData();
+        showToast('数据导入成功！');
+        refreshHome();
+      } else {
+        showToast('文件格式不正确');
+      }
+    } catch { showToast('文件解析失败'); }
+  };
+  reader.readAsText(file);
+}
+
+function clearAllData() {
+  if(!confirm('确定要清除所有数据吗？此操作不可恢复！')) return;
+  if(!confirm('再次确认：真的要删除所有记录吗？')) return;
+  localStorage.removeItem(STORE_KEY);
+  appData = getDefaultData();
+  showToast('数据已清除');
+  location.reload();
+}
+
+// ============== 初始化 ==============
+function init() {
+  showSetupIfNeeded();
+  refreshHome();
+}
+
+// ============== 问答知识库 ==============
+const QA_DB = [
+  {
+    keywords:['不吃湿粮','不愿意吃湿粮','不肯吃','拒绝湿粮','只喝奶','只吃奶','不接受湿粮','断奶难','不肯断奶','奶瓶','只用奶瓶'],
+    title:'小猫不愿意吃湿粮，只肯用奶瓶',
+    answer:`<h5>这很常见，别急！</h5>
+<ul>
+<li><b>循序渐进</b>：先用奶粉把湿粮调成很稀的糊状，慢慢增加湿粮比例</li>
+<li><b>手指引导法</b>：蘸一点湿粮糊涂在手指上，让它舔你的手指，建立对新食物的接受度</li>
+<li><b>饥饿驱动</b>：喂奶前先提供湿粮，等15分钟不吃再给奶，但别饿太久（最多不超过4小时）</li>
+<li><b>加热食物</b>：微微加热湿粮（38°C左右），增强气味，更有吸引力</li>
+<li><b>换品牌/口味</b>：有些猫对特定口味更有兴趣，试试鸡肉、鱼肉等不同口味</li>
+<li><b>浅碟喂食</b>：用平盘而不是碗，让食物更容易接触到</li>
+<li><b>不要强迫</b>：强制喂食会产生负面联想，反而更抗拒</li>
+</ul>
+<h5>⏰ 时间预期</h5>
+<ul>
+<li>断奶过渡通常需要1-2周，有的猫需要更长</li>
+<li>如果超过5周龄还完全不接受固体食物，建议咨询兽医</li>
+</ul>`
+  },
+  {
+    keywords:['咬自己','自残','咬手臂','咬腿','咬尾巴','啃自己','自咬','应激','焦虑'],
+    title:'小猫咬自己的手臂/身体',
+    answer:`<h5>可能的原因</h5>
+<ul>
+<li><b>应激反应</b>：强制喂食、环境突变等压力会导致自我伤害行为</li>
+<li><b>皮肤问题</b>：可能有真菌感染、螨虫、过敏等导致瘙痒</li>
+<li><b>无聊/焦虑</b>：缺乏刺激或社交的猫可能出现刻板行为</li>
+<li><b>疼痛</b>：某个部位疼痛时，猫会啃咬该区域</li>
+</ul>
+<h5>🩺 处理方法</h5>
+<ul>
+<li><b>立即停止强制操作</b>：如果是喂食中出现的，马上停下来，换温和的方式</li>
+<li><b>检查咬的部位</b>：看是否有红肿、脱毛、皮疹等</li>
+<li><b>提供安抚</b>：轻柔抚摸、用毛巾包裹（像猫妈妈一样）给安全感</li>
+<li><b>就医判断</b>：如果反复出现，建议带去兽医检查是否有皮肤病或疼痛</li>
+<li><b>环境丰容</b>：提供毛绒玩具让它有替代物可以抱/咬</li>
+</ul>`
+  },
+  {
+    keywords:['拉稀','腹泻','拉肚子','软便','水便','稀便','大便不成形'],
+    title:'小猫拉稀/腹泻',
+    answer:`<h5>⚠️ 小猫腹泻要重视！</h5>
+<ul>
+<li>小猫脱水速度很快，腹泻超过24小时或伴有其他症状应立即就医</li>
+</ul>
+<h5>常见原因</h5>
+<ul>
+<li><b>奶粉问题</b>：浓度不对、奶温不合适、用了牛奶</li>
+<li><b>换食太快</b>：食物转换需要7-10天渐进过渡</li>
+<li><b>寄生虫</b>：蛔虫、球虫等常见于幼猫</li>
+<li><b>细菌感染</b>：奶瓶不干净、食物变质</li>
+<li><b>过度喂食</b>：单次喂奶量过多</li>
+</ul>
+<h5>🏠 家庭处理</h5>
+<ul>
+<li>检查奶粉冲泡比例是否正确</li>
+<li>所有喂食工具每次用后煮沸消毒</li>
+<li>适当减少单次喂奶量，增加喂食次数</li>
+<li>确保猫咪腹部保暖</li>
+<li>观察精神状态——如果精神萎靡、不吃奶，立即就医</li>
+</ul>
+<h5>🚨 需要立刻就医的情况</h5>
+<ul>
+<li>便中带血</li>
+<li>持续超过24小时</li>
+<li>精神萎靡、不吃奶</li>
+<li>伴有呕吐</li>
+<li>体重下降</li>
+</ul>`
+  },
+  {
+    keywords:['不排便','便秘','不拉','不拉屎','不大便','排泄困难','拉不出'],
+    title:'小猫不排便/便秘',
+    answer:`<h5>新生猫需要人工刺激排泄！</h5>
+<ul>
+<li>3周龄以下的小猫不会自主排泄，必须人工刺激</li>
+<li>用温湿棉球/纱布轻轻擦拭生殖器和肛门区域</li>
+<li>模拟猫妈妈舔舐的动作，轻柔画圈</li>
+<li>通常刺激30秒-2分钟内会排泄</li>
+</ul>
+<h5>如果刺激后仍不排便</h5>
+<ul>
+<li><b>24小时内没排便</b>：用温水浸湿棉球，稍微增加力度和时间</li>
+<li><b>腹部按摩</b>：用手指轻轻顺时针按摩肚子</li>
+<li><b>温水浴</b>：将下半身浸入温水中（38°C），可刺激排泄</li>
+<li><b>超过36小时</b>：必须就医！可能有肠道问题</li>
+</ul>
+<h5>3周龄以上</h5>
+<ul>
+<li>逐渐开始自主排泄</li>
+<li>准备低边猫砂盆引导</li>
+<li>如果已会自主排泄但突然便秘，可能与饮食或饮水有关</li>
+</ul>`
+  },
+  {
+    keywords:['体重不增','体重下降','不长','瘦','消瘦','体重没变','不增重','越来越瘦'],
+    title:'体重不增长或下降',
+    answer:`<h5>⚠️ 体重是幼猫健康最重要的指标！</h5>
+<ul>
+<li>正常新生猫每天应增重 10-15g</li>
+<li>体重连续2天不增长或下降需要警惕</li>
+</ul>
+<h5>可能原因</h5>
+<ul>
+<li><b>喂奶量不足</b>：确认每次喂够量（参考指南中的喂奶量）</li>
+<li><b>奶粉浓度</b>：按说明书比例冲泡，太稀营养不够</li>
+<li><b>吸吮无力</b>：可能是猫咪太弱，用注射器辅助喂食</li>
+<li><b>消化问题</b>：腹泻、呕吐导致营养流失</li>
+<li><b>感染/疾病</b>：上呼吸道感染等会影响食欲</li>
+</ul>
+<h5>🩺 措施</h5>
+<ul>
+<li>每天同一时间称重并记录</li>
+<li>增加喂奶频率（而不是单次量）</li>
+<li>确保猫咪保暖——低体温会导致无法消化</li>
+<li>体重持续不增长超过2天，请就医</li>
+</ul>`
+  },
+  {
+    keywords:['眼睛','眼屎','眼睛发炎','眼睛肿','流泪','眼睛睁不开','结膜炎','眼部感染','分泌物'],
+    title:'眼睛问题（发炎/分泌物/睁不开）',
+    answer:`<h5>幼猫眼睛问题很常见</h5>
+<ul>
+<li>小猫7-14天左右睁眼，过程中容易感染</li>
+</ul>
+<h5>日常护理</h5>
+<ul>
+<li>用温水浸湿的无菌棉球轻轻擦拭，从眼角向外擦</li>
+<li>每只眼用不同的棉球，防止交叉感染</li>
+<li>每天擦2-3次，保持眼周清洁</li>
+</ul>
+<h5>🚨 需要就医的情况</h5>
+<ul>
+<li>黄色或绿色脓性分泌物</li>
+<li>眼睛明显红肿</li>
+<li>眼睛未到时间（<7天）就鼓起来——可能是眼内感染，紧急！</li>
+<li>睁眼后一只或两只眼完全睁不开</li>
+</ul>
+<h5>用药</h5>
+<ul>
+<li>轻微分泌物可用宠物用眼药水（如氯霉素眼药水）</li>
+<li>严重情况必须兽医处方用药</li>
+<li>不要自行使用人用眼药水</li>
+</ul>`
+  },
+  {
+    keywords:['疫苗','打针','免疫','猫三联','驱虫','什么时候打'],
+    title:'疫苗和驱虫安排',
+    answer:`<h5>💉 疫苗时间表</h5>
+<ul>
+<li><b>8 周龄</b>：猫三联第一针</li>
+<li><b>12 周龄</b>：猫三联第二针</li>
+<li><b>16 周龄</b>：猫三联第三针（部分兽医建议）</li>
+<li><b>12-16 周龄</b>：狂犬疫苗（咨询兽医）</li>
+<li><b>之后每年</b>：加强针一次</li>
+</ul>
+<h5>🪱 驱虫安排</h5>
+<ul>
+<li><b>4-6 周龄</b>：第一次体内驱虫</li>
+<li><b>之后每2周一次</b>：直到12周龄</li>
+<li><b>12周后</b>：每月一次，直到6月龄</li>
+<li><b>6月龄后</b>：每3个月一次</li>
+<li><b>体外驱虫</b>：8周龄开始，每月一次</li>
+</ul>
+<h5>⚠️ 注意</h5>
+<ul>
+<li>疫苗期间不要洗澡</li>
+<li>疫苗后观察24-48小时是否有异常反应</li>
+<li>驱虫和疫苗最好间隔一周</li>
+</ul>`
+  },
+  {
+    keywords:['奶粉','冲奶','怎么冲','奶温','喂奶','用什么奶','牛奶','羊奶'],
+    title:'奶粉选择和冲泡方法',
+    answer:`<h5>🍼 奶粉选择</h5>
+<ul>
+<li><b>推荐</b>：KMR（美国）、Royal Canin 皇家奶粉、卫仕羊奶粉</li>
+<li><b>绝对不能用</b>：牛奶！猫乳糖不耐受，会严重腹泻</li>
+<li><b>应急替代</b>：宠物羊奶（非人用）</li>
+</ul>
+<h5>冲泡方法</h5>
+<ul>
+<li>严格按说明书比例，一般是 1份奶粉 : 2份水</li>
+<li>先加温水（约40°C），再加奶粉</li>
+<li>充分搅拌至无颗粒</li>
+<li>喂前滴手腕内侧试温，约38°C（微温不烫）</li>
+<li>现冲现喂，剩奶不要留到下次</li>
+</ul>
+<h5>喂奶量参考（每次）</h5>
+<ul>
+<li><b>1周内</b>：2-4ml，每2小时</li>
+<li><b>1-2周</b>：5-8ml，每2-3小时</li>
+<li><b>2-3周</b>：8-12ml，每3-4小时</li>
+<li><b>3-4周</b>：12-15ml，每4-5小时</li>
+<li>以猫咪自己停止吸吮为准，不要硬灌</li>
+</ul>`
+  },
+  {
+    keywords:['温度','保暖','多少度','冷','发抖','加热垫','暖'],
+    title:'保暖和环境温度',
+    answer:`<h5>🌡️ 温度要求（非常重要！）</h5>
+<ul>
+<li><b>0-1周</b>：30-32°C</li>
+<li><b>1-2周</b>：28-30°C</li>
+<li><b>2-3周</b>：27-29°C</li>
+<li><b>3-4周</b>：25-27°C</li>
+<li><b>4周以上</b>：正常室温即可（22-25°C）</li>
+</ul>
+<h5>保暖方法</h5>
+<ul>
+<li>电热垫调低档，上面铺2-3层毛巾</li>
+<li>只加热窝的一半，让猫能选择凉的一侧</li>
+<li>暖水袋外包毛巾（注意不要漏水）</li>
+<li>不要用灯泡加热（容易脱水和灼伤眼睛）</li>
+</ul>
+<h5>⚠️ 过热过冷判断</h5>
+<ul>
+<li><b>太冷</b>：缩成一团、不吃奶、叫声微弱</li>
+<li><b>太热</b>：张嘴喘气、试图远离热源、四肢摊开</li>
+<li>低体温时不要喂奶！先缓慢回温再喂</li>
+</ul>`
+  },
+  {
+    keywords:['呕吐','吐奶','吐','反胃','喂奶吐'],
+    title:'小猫呕吐/吐奶',
+    answer:`<h5>偶尔吐奶 vs 频繁呕吐</h5>
+<ul>
+<li><b>偶尔吐少量</b>：可能是喂太快、喂太多、吞入空气</li>
+<li><b>频繁呕吐</b>：需要重视，可能是疾病信号</li>
+</ul>
+<h5>常见原因及处理</h5>
+<ul>
+<li><b>喂奶姿势不对</b>：让猫咪趴着喝，不要仰躺！仰着容易误吸致死</li>
+<li><b>喂太快</b>：奶瓶口不要开太大，用注射器慢慢推</li>
+<li><b>喂太多</b>：减少单次量，摸肚子微鼓即可</li>
+<li><b>喂后打嗝</b>：竖抱轻拍背部，排出胃里空气</li>
+<li><b>奶温不对</b>：太冷会刺激胃，确保38°C左右</li>
+</ul>
+<h5>🚨 立即就医</h5>
+<ul>
+<li>持续呕吐超过2次</li>
+<li>呕吐物中有异物或血丝</li>
+<li>呕吐伴随精神萎靡</li>
+<li>呕吐+腹泻同时出现</li>
+</ul>`
+  },
+  {
+    keywords:['叫','一直叫','哭','嚎','叫不停','不安','不睡'],
+    title:'小猫一直叫/不安',
+    answer:`<h5>小猫叫是在跟你说话！</h5>
+<ul>
+<li><b>饿了</b>：最常见原因，试试喂奶</li>
+<li><b>冷了</b>：检查窝的温度，摸耳朵和脚垫是否凉</li>
+<li><b>想排泄</b>：试试刺激排泄</li>
+<li><b>不舒服</b>：检查身体有无异常</li>
+<li><b>想要妈妈</b>：用毛绒玩具、旧T恤（有你的气味）陪伴</li>
+<li><b>太孤单</b>：新生猫习惯了兄弟姐妹的体温和陪伴</li>
+</ul>
+<h5>安抚方法</h5>
+<ul>
+<li>轻轻包裹在毛巾里，模拟猫妈妈的怀抱</li>
+<li>放一个滴答响的闹钟在窝旁（模拟心跳声）</li>
+<li>轻轻抚摸头顶和背部</li>
+<li>如果满足了基本需求后还持续嚎叫，可能是身体不适，注意观察</li>
+</ul>`
+  },
+  {
+    keywords:['洗澡','多久洗','能洗澡吗','脏','跳蚤','清洁'],
+    title:'小猫能洗澡吗？',
+    answer:`<h5>⚠️ 新生猫原则上不洗澡！</h5>
+<ul>
+<li><b>4周以下</b>：绝对不要洗澡！极易失温致死</li>
+<li><b>4-8周</b>：非必要不洗，用温湿毛巾局部擦拭即可</li>
+<li><b>8周以上</b>：如确有必要可以洗，但要迅速擦干吹干</li>
+</ul>
+<h5>日常清洁方法</h5>
+<ul>
+<li>温湿毛巾擦拭脏的部位</li>
+<li>排泄后及时用湿棉球清理臀部</li>
+<li>宠物用免洗泡沫（8周以上可用）</li>
+</ul>
+<h5>如果有跳蚤</h5>
+<ul>
+<li>4周以下：只能用跳蚤梳手动清除</li>
+<li>用温水和少量宠物专用洗剂（确认适用于幼猫）</li>
+<li>不要用成猫跳蚤药！对幼猫有毒</li>
+<li>清洗猫窝和毛巾</li>
+</ul>`
+  },
+  {
+    keywords:['绝育','什么时候绝育','结扎','发情','公猫','母猫','手术'],
+    title:'绝育手术',
+    answer:`<h5>💉 建议时间</h5>
+<ul>
+<li><b>推荐</b>：4-6月龄</li>
+<li>最好在第一次发情前完成</li>
+<li>公猫母猫都建议绝育</li>
+</ul>
+<h5>术前准备</h5>
+<ul>
+<li>术前8-12小时禁食，4小时禁水</li>
+<li>确保猫咪健康状态良好</li>
+<li>选择靠谱的宠物医院</li>
+</ul>
+<h5>术后护理</h5>
+<ul>
+<li>佩戴伊丽莎白圈7-10天</li>
+<li>每天检查伤口是否红肿化脓</li>
+<li>限制剧烈运动</li>
+<li>母猫恢复约7-10天，公猫约3-5天</li>
+<li>术后可能食欲增加，注意控制体重</li>
+</ul>`
+  },
+  {
+    keywords:['猫砂','上厕所','如厕','猫砂盆','不会上厕所','随地大小便'],
+    title:'猫砂盆训练',
+    answer:`<h5>🚽 什么时候开始</h5>
+<ul>
+<li>3-4周龄开始引导</li>
+<li>准备低边的猫砂盆（或用浅纸盒）</li>
+</ul>
+<h5>训练方法</h5>
+<ul>
+<li>每次吃完饭后将猫咪放入猫砂盆</li>
+<li>轻轻拿猫咪的前爪做扒砂动作</li>
+<li>如果在外面尿了，用纸巾沾尿放入猫砂盆（留气味引导）</li>
+<li>猫咪成功在猫砂盆排泄后温柔表扬</li>
+<li>不要惩罚！猫咪不理解惩罚，只会更焦虑</li>
+</ul>
+<h5>猫砂推荐</h5>
+<ul>
+<li><b>幼猫首选</b>：豆腐猫砂（误食安全）</li>
+<li>不要用膨润土猫砂给幼猫（容易误食结团）</li>
+<li>8周以上可以逐渐换其他种类</li>
+</ul>`
+  },
+  {
+    keywords:['感冒','打喷嚏','流鼻涕','鼻塞','上呼吸道','呼吸'],
+    title:'打喷嚏/感冒/上呼吸道感染',
+    answer:`<h5>幼猫上呼吸道感染很常见也很危险</h5>
+<ul>
+<li>症状：打喷嚏、流鼻涕、眼分泌物、食欲下降</li>
+<li>幼猫免疫力低，感染可迅速恶化</li>
+</ul>
+<h5>🏠 家庭护理</h5>
+<ul>
+<li>保持环境温暖湿润</li>
+<li>用温湿棉球清理鼻子和眼睛的分泌物</li>
+<li>鼻塞时在旁边放一碗热水增加湿度（注意安全距离）</li>
+<li>确保猫咪继续进食——闻不到味道就不吃</li>
+<li>加热食物增强气味</li>
+</ul>
+<h5>🚨 必须就医</h5>
+<ul>
+<li>不吃东西超过12小时</li>
+<li>呼吸困难、张嘴呼吸</li>
+<li>精神极度萎靡</li>
+<li>症状持续超过3天</li>
+<li>伴有发热（正常猫体温38-39°C）</li>
+</ul>`
+  },
+  {
+    keywords:['咬人','攻击','抓人','不让摸','凶','怕人','社会化'],
+    title:'咬人/攻击行为/社会化',
+    answer:`<h5>幼猫咬人是正常的探索行为</h5>
+<ul>
+<li>猫通过嘴探索世界，就像婴儿什么都往嘴里放</li>
+<li>2-7周龄是社会化关键期</li>
+</ul>
+<h5>正确应对</h5>
+<ul>
+<li><b>被咬时</b>：发出短促的"嗷"声（模拟同伴的反馈），然后停止互动30秒</li>
+<li><b>不要用手当玩具</b>：这会教会它"手是猎物"</li>
+<li><b>用玩具替代</b>：每次它扑手就递上逗猫棒</li>
+<li><b>不要体罚</b>：打它只会让它更怕人更凶</li>
+<li><b>多抚摸</b>：每天多次温柔抚摸，从头顶和背部开始</li>
+</ul>
+<h5>怕人的猫</h5>
+<ul>
+<li>不要追它、不要强迫互动</li>
+<li>在它附近安静待着，让它主动接近</li>
+<li>用食物建立正面联想</li>
+<li>进步可能很慢，保持耐心</li>
+</ul>`
+  },
+  {
+    keywords:['死','不动','没反应','失去意识','急救','低体温','濒死','衰弱'],
+    title:'⚠️ 紧急情况/猫咪很虚弱',
+    answer:`<h5>🚨 紧急处理流程</h5>
+<ul>
+<li><b>第一步：检查呼吸</b>——观察胸腔是否起伏，鼻前放手指感受气流</li>
+<li><b>第二步：检查体温</b>——摸耳朵和脚垫，如果冰凉说明低体温</li>
+<li><b>第三步：回温</b>——用手心捂住、放在贴身衣服里、或用毛巾包裹后放在暖水袋旁</li>
+<li><b>⚠️ 低体温时绝对不要喂奶！</b>胃无法消化，会致命</li>
+<li><b>第四步：缓慢回温后</b>——用注射器喂少量温糖水（水+少许蜂蜜或葡萄糖）</li>
+<li><b>第五步：尽快就医</b></li>
+</ul>
+<h5>脱水判断</h5>
+<ul>
+<li>轻捏后背皮肤，松手后超过2秒才恢复=脱水</li>
+<li>牙龈干燥、苍白=严重脱水</li>
+<li>可用注射器少量多次喂电解质水</li>
+</ul>`
+  }
+];
+
+function askQuestion() {
+  const input = document.getElementById('questionInput');
+  const q = input.value.trim();
+  if(!q) { showToast('请输入你的问题'); return; }
+
+  const results = [];
+  const qLower = q.toLowerCase();
+
+  QA_DB.forEach(item => {
+    let score = 0;
+    item.keywords.forEach(kw => {
+      if(qLower.includes(kw)) score += 3;
+      // partial match
+      for(let i=0; i<kw.length-1; i++) {
+        if(qLower.includes(kw.substring(i, i+2))) score += 0.5;
+      }
+    });
+    if(score > 0) results.push({...item, score});
+  });
+
+  results.sort((a,b) => b.score - a.score);
+  const answerDiv = document.getElementById('qaAnswer');
+
+  if(results.length === 0) {
+    answerDiv.innerHTML = `<div class="qa-answer" style="margin-top:12px">
+      <p>没有找到完全匹配的答案，建议你：</p>
+      <ul>
+        <li>换几个关键词试试（如"拉稀""不吃""体重"）</li>
+        <li>查看下方对应阶段的详细指南</li>
+        <li>如果情况紧急，请直接咨询宠物医生</li>
+      </ul>
+    </div>`;
+    return;
+  }
+
+  let html = '';
+  const shown = results.slice(0, 3);
+  shown.forEach((r,i) => {
+    html += `<div class="qa-answer" style="margin-top:12px;${i>0?'opacity:0.85;':''}">
+      <div style="font-weight:700;color:var(--brown);margin-bottom:6px">${r.title}</div>
+      ${r.answer}
+    </div>`;
+  });
+  answerDiv.innerHTML = html;
+  answerDiv.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function quickAsk(text) {
+  document.getElementById('questionInput').value = text;
+  askQuestion();
+}
+
+
+init();
+</script>
+</body>
+</html>
