@@ -794,11 +794,27 @@ function getCurrentStage() {
 }
 
 function getAgeText() {
-  const days = getDayAge();
-  if (days < 0) return '还没出生';
-  if (days <= 30) return `出生第 ${days + 1} 天`;
-  if (days <= 365) { const m = Math.floor(days/30); const d = days%30; return d>0?`${m} 个月 ${d} 天`:`${m} 个月`; }
-  return `${Math.floor(days/365)} 岁 ${Math.floor((days%365)/30)} 个月`;
+  if (!appData.settings.birthDate) return '未设置出生日期';
+  const birth = new Date(appData.settings.birthDate);
+  const now = new Date();
+  const totalDays = Math.floor((now - birth) / 86400000);
+  if (totalDays < 0) return '还没出生';
+  if (totalDays <= 30) return `出生第 ${totalDays + 1} 天`;
+  // 用日历月差精确计算
+  let months = (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth());
+  let days = now.getDate() - birth.getDate();
+  if (days < 0) {
+    months--;
+    // 上个月有多少天
+    const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+    days += prevMonth.getDate();
+  }
+  if (months >= 12) {
+    const y = Math.floor(months / 12);
+    const m = months % 12;
+    return m > 0 ? `${y} 岁 ${m} 个月` : `${y} 岁`;
+  }
+  return days > 0 ? `${months} 个月 ${days} 天` : `${months} 个月`;
 }
 
 function formatDate(ts) {
